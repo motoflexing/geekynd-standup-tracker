@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeekyND — Daily Standup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css" />
+
+  <style>
+    /* ─── Custom Properties ─── */
+    :root {
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --bg:           #FAFAFA;
+      --surface:      #FFFFFF;
+      --border:       #E5E7EB;
+      --border-soft:  #F3F4F6;
+
+      --sidebar-bg:   #111827;
+      --sidebar-muted:#9CA3AF;
+      --sidebar-dim:  rgba(156,163,175,0.5);
+
+      --text-1:       #111827;
+      --text-2:       #6B7280;
+      --text-3:       #9CA3AF;
+
+      --accent:       #3B82F6;
+      --success:      #10B981;
+      --warning:      #F59E0B;
+      --danger:       #EF4444;
+
+      /* legacy aliases used inside JS-generated HTML */
+      --color-background-primary:   #FFFFFF;
+      --color-background-secondary: #F9FAFB;
+      --color-background-tertiary:  #FAFAFA;
+      --color-background-info:      #EFF6FF;
+      --color-background-success:   #ECFDF5;
+      --color-background-warning:   #FFFBEB;
+      --color-text-primary:         #111827;
+      --color-text-secondary:       #6B7280;
+      --color-text-tertiary:        #9CA3AF;
+      --color-text-info:            #3B82F6;
+      --color-text-success:         #10B981;
+      --color-text-warning:         #F59E0B;
+      --color-border-primary:       #111827;
+      --color-border-secondary:     #D1D5DB;
+      --color-border-tertiary:      #E5E7EB;
+      --color-border-info:          #3B82F6;
+      --color-border-success:       #10B981;
+      --color-border-warning:       #F59E0B;
+      --border-radius-sm:           4px;
+      --border-radius-md:           6px;
+      --border-radius-lg:           8px;
+      --font-sans:                  'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* ─── Reset ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 13px; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text-1);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Animations ─── */
+    @keyframes fadeIn  { from { opacity: 0; }                           to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(8px);} to { opacity: 1; transform: translateY(0); } }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+
+    #app { animation: fadeIn 200ms ease; }
+
+    /* ═══════════════════════════════════════════════════
+       LOGIN PAGE — 40/60 split
+    ═══════════════════════════════════════════════════ */
+    #login-page {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Left dark panel */
+    .lp-left {
+      width: 40%;
+      background: var(--sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      padding: 48px 44px;
+      position: relative;
+      overflow: hidden;
+    }
+    .lp-left::after {
+      content: '';
+      position: absolute;
+      bottom: -100px; right: -100px;
+      width: 280px; height: 280px;
+      background: rgba(59,130,246,0.05);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .lp-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lp-brand-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: -0.01em;
+    }
+    .lp-brand-badge {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--sidebar-muted);
+      background: rgba(255,255,255,0.08);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .lp-hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 56px 0 40px;
+    }
+    .lp-heading {
+      font-size: 36px;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+    }
+    .lp-sub {
+      font-size: 14px;
+      color: var(--sidebar-muted);
+      line-height: 1.7;
+      margin-bottom: 44px;
+    }
+    .lp-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .lp-feature {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .lp-feat-icon {
+      width: 30px; height: 30px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: var(--sidebar-muted);
+      flex-shrink: 0;
+    }
+    .lp-feat-text {
+      font-size: 13px;
+      color: var(--sidebar-muted);
+    }
+    .lp-footer {
+      font-size: 11px;
+      color: var(--sidebar-dim);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Right white panel */
+    .lp-right {
+      flex: 1;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 32px;
+    }
+    .lp-card {
+      width: 100%;
+      max-width: 400px;
+    }
+    .lp-card-heading {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text-1);
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    .lp-card-sub {
+      font-size: 14px;
+      color: var(--text-2);
+      margin-bottom: 32px;
+    }
+
+    /* Role cards */
+    .role-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .role-card {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 16px;
+      cursor: pointer;
+      text-align: center;
+      user-select: none;
+      transition: border-color 180ms, background 180ms;
+      background: #FAFAFA;
+    }
+    .role-card:hover { border-color: #D1D5DB; background: #fff; }
+    .role-card.active { border-color: var(--text-1); background: #fff; }
+    .role-icon {
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      background: #F3F4F6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      font-size: 18px;
+      color: var(--text-3);
+      transition: color 180ms, background 180ms;
+    }
+    .role-card.active .role-icon { color: var(--text-1); background: #EBEBEC; }
+    .role-label { font-size: 14px; font-weight: 500; color: var(--text-1); margin-bottom: 3px; }
+    .role-desc  { font-size: 12px; color: var(--text-2); }
+
+    /* Form fields */
+    .login-fields { animation: slideUp 200ms ease; }
+    .form-group { margin-bottom: 16px; }
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-2);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .form-select,
+    .form-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: var(--font);
+      color: var(--text-1);
+      background: #FAFAFA;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: border-color 150ms, box-shadow 150ms, background 150ms;
+    }
+    .form-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+      cursor: pointer;
+    }
+    .form-select:focus,
+    .form-input:focus {
+      border-color: var(--text-1);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(17,24,39,0.06);
+    }
+    .pass-wrap { position: relative; }
+    .pass-toggle {
+      position: absolute; right: 12px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: var(--text-3); font-size: 16px;
+      display: flex; align-items: center; padding: 0;
+      transition: color 150ms;
+    }
+    .pass-toggle:hover { color: var(--text-2); }
+    .form-input.has-toggle { padding-right: 40px; }
+
+    .login-submit {
+      width: 100%; height: 40px;
+      background: var(--text-1); color: #fff;
+      border: none; border-radius: 6px;
+      font-size: 14px; font-weight: 500;
+      font-family: var(--font);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: opacity 150ms, transform 100ms;
+      margin-top: 8px;
+    }
+    .login-submit:hover { opacity: 0.88; }
+    .login-submit:active { transform: scale(0.98); }
+
+    .login-note {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; color: var(--text-3);
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       DASHBOARD SHELL
+    ═══════════════════════════════════════════════════ */
+    #dash {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 220px;
+      background: var(--sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sb-logo {
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .sb-logo-text {
+      font-size: 14px; font-weight: 600;
+      color: #fff; letter-spacing: -0.01em;
+    }
+    .sb-version {
+      font-size: 10px; font-weight: 500;
+      color: var(--sidebar-dim);
+      background: rgba(255,255,255,0.06);
+      padding: 2px 5px; border-radius: 3px;
+    }
+    .sb-user {
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .sb-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(59,130,246,0.18);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 600; color: #93C5FD;
+      flex-shrink: 0;
+    }
+    .sb-user-name {
+      font-size: 13px; font-weight: 500; color: #fff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sb-user-role {
+      font-size: 10px; color: var(--sidebar-muted);
+      letter-spacing: 0.02em; margin-top: 1px;
+    }
+    .sb-nav { flex: 1; padding: 10px 0; overflow-y: auto; }
+    .sb-nav-label {
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: rgba(156,163,175,0.35);
+      padding: 10px 20px 5px;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 20px;
+      font-size: 13px; color: var(--sidebar-muted);
+      cursor: pointer;
+      border-left: 2px solid transparent;
+      transition: color 150ms, background 150ms, border-color 150ms;
+      user-select: none;
+    }
+    .nav-item:hover { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.04); }
+    .nav-item.active { color: #fff; border-left-color: var(--accent); background: rgba(255,255,255,0.06); font-weight: 500; }
+    .nav-item i { font-size: 16px; flex-shrink: 0; }
+    .sb-bottom {
+      padding: 14px 20px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .logout-btn {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--sidebar-muted);
+      cursor: pointer; user-select: none;
+      transition: color 150ms;
+    }
+    .logout-btn:hover { color: #fff; }
+
+    /* ── Main area ── */
+    .main-area {
+      flex: 1; display: flex; flex-direction: column;
+      min-width: 0; background: var(--bg);
+    }
+    .topbar {
+      height: 52px; background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 10; flex-shrink: 0;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-title { font-size: 15px; font-weight: 600; color: var(--text-1); letter-spacing: -0.01em; }
+    .topbar-status-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 500;
+      color: var(--success); background: #ECFDF5;
+      padding: 3px 8px; border-radius: 99px;
+    }
+    .topbar-status-badge::before {
+      content: ''; width: 5px; height: 5px;
+      border-radius: 50%; background: var(--success);
+    }
+    .topbar-date { font-size: 12px; color: var(--text-3); }
+    .content-area {
+      flex: 1; padding: 24px;
+      display: flex; flex-direction: column; gap: 16px;
+      overflow-y: auto;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       SECTION CARDS
+    ═══════════════════════════════════════════════════ */
+    .section-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .section-header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-icon {
+      width: 30px; height: 30px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0;
+    }
+    .section-title { font-size: 14px; font-weight: 600; color: var(--text-1); letter-spacing: -0.01em; }
+    .section-subtitle { font-size: 12px; color: var(--text-3); margin-left: auto; }
+    .section-body { padding: 16px 20px; }
+
+    /* Textareas */
+    textarea {
+      width: 100%; min-height: 80px; resize: none;
+      font-size: 13px; line-height: 1.6;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      padding: 10px 12px;
+      background: #F9FAFB;
+      color: var(--text-1);
+      font-family: var(--font);
+      outline: none;
+      transition: border-color 150ms, background 150ms, box-shadow 150ms, border-left-width 150ms;
+    }
+    textarea:focus {
+      border-color: var(--accent);
+      border-left-width: 3px;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.06);
+    }
+    textarea::placeholder { color: var(--text-3); font-size: 13px; }
+    .char-counter { text-align: right; font-size: 11px; color: var(--text-3); margin-top: 5px; }
+
+    /* Rating */
+    .rating-wrap { display: flex; flex-direction: column; gap: 10px; }
+    .rating-stars { display: flex; gap: 6px; }
+    .star {
+      font-size: 28px; cursor: pointer;
+      color: #E5E7EB;
+      transition: color 120ms, transform 100ms;
+      user-select: none; line-height: 1;
+    }
+    .star:hover { transform: scale(1.12); }
+    .star.active { color: var(--warning); }
+    .rating-desc { font-size: 12px; color: var(--text-2); min-height: 18px; }
+    .rating-bar-wrap { height: 4px; background: #F3F4F6; border-radius: 99px; overflow: hidden; }
+    .rating-bar { height: 100%; background: var(--warning); border-radius: 99px; transition: width 300ms ease; width: 0; }
+
+    /* Submit row */
+    .submit-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 20px;
+      background: #FAFAFA;
+      border-top: 1px solid var(--border);
+    }
+    .no-copy-badge {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; color: var(--text-3);
+    }
+    .submit-btn {
+      display: flex; align-items: center; gap: 7px;
+      background: var(--text-1); color: #fff;
+      border: none; border-radius: 6px;
+      padding: 9px 18px;
+      font-size: 13px; font-weight: 500; font-family: var(--font);
+      cursor: pointer;
+      transition: opacity 150ms, transform 100ms;
+    }
+    .submit-btn:hover { opacity: 0.85; }
+    .submit-btn:active { transform: scale(0.98); }
+
+    /* Success */
+    .success-card {
+      background: #ECFDF5; border: 1px solid #A7F3D0;
+      border-radius: 8px; padding: 14px 20px;
+      display: flex; align-items: center; gap: 10px;
+      color: #065F46; font-size: 13px; font-weight: 500;
+      animation: slideUp 250ms ease;
+    }
+    .success-card i { color: var(--success); font-size: 16px; }
+
+    /* ═══════════════════════════════════════════════════
+       MANAGER — OVERVIEW METRICS
+    ═══════════════════════════════════════════════════ */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .metric-card {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 8px; padding: 20px;
+    }
+    .metric-label {
+      font-size: 11px; font-weight: 600;
+      color: var(--text-3);
+      text-transform: uppercase; letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+    .metric-value {
+      font-size: 28px; font-weight: 600;
+      color: var(--text-1);
+      letter-spacing: -0.02em; line-height: 1; margin-bottom: 6px;
+    }
+    .metric-note { font-size: 11px; color: var(--text-3); }
+
+    /* ── Team list ── */
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-chip {
+      font-size: 12px; font-weight: 500;
+      padding: 5px 12px; border-radius: 99px;
+      border: 1px solid var(--border);
+      background: #fff; color: var(--text-2);
+      cursor: pointer; user-select: none;
+      transition: all 150ms;
+    }
+    .filter-chip:hover { border-color: #D1D5DB; background: #F9FAFB; }
+    .filter-chip.active { background: var(--text-1); color: #fff; border-color: var(--text-1); }
+
+    .team-list { display: flex; flex-direction: column; }
+    .employee-row {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      transition: background 120ms;
+    }
+    .employee-row:last-child { border-bottom: none; }
+    .employee-row:hover { background: #FAFAFA; }
+
+    .emp-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: #EFF6FF;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 600; color: var(--accent);
+      flex-shrink: 0;
+    }
+    .emp-info { flex: 1; min-width: 0; }
+    .emp-name-row { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+    .emp-name { font-size: 13px; font-weight: 600; color: var(--text-1); }
+    .emp-role-txt { font-size: 11px; color: var(--text-3); margin-bottom: 8px; }
+    .emp-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+    .tag {
+      font-size: 11px; font-weight: 500;
+      padding: 3px 8px; border-radius: 99px;
+      background: #F3F4F6; color: var(--text-2);
+      border: 1px solid var(--border);
+    }
+    .tag-ok     { background: #ECFDF5; color: #065F46;  border-color: #A7F3D0; }
+    .tag-warn   { background: #FFFBEB; color: #92400E;  border-color: #FDE68A; }
+    .tag-info   { background: #EFF6FF; color: #1D4ED8;  border-color: #BFDBFE; }
+    .tag-dim    { background: #F9FAFB; color: var(--text-3); border-color: var(--border); }
+    .emp-stars {
+      display: flex; align-items: center; gap: 3px;
+      font-size: 11px; color: var(--text-3); margin-top: 5px;
+    }
+    .emp-stars i { color: var(--warning); font-size: 12px; }
+    .emp-preview-pending { font-size: 12px; color: var(--text-3); font-style: italic; }
+
+    /* Blocker rows */
+    .blocker-row {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid #FDE68A;
+      background: #FFFBEB;
+    }
+    .blocker-row:last-child { border-bottom: none; }
+    .blocker-ico {
+      width: 28px; height: 28px; border-radius: 6px;
+      background: #FEF3C7;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; color: #D97706; flex-shrink: 0; margin-top: 1px;
+    }
+    .blocker-name { font-size: 13px; font-weight: 600; color: #92400E; margin-bottom: 3px; }
+    .blocker-text { font-size: 12px; color: #B45309; line-height: 1.5; }
+
+    /* Idea rows */
+    .idea-row {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      transition: background 120ms;
+    }
+    .idea-row:last-child { border-bottom: none; }
+    .idea-row:hover { background: #FAFAFA; }
+    .idea-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #EFF6FF;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 600; color: var(--accent);
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .idea-author { font-size: 12px; font-weight: 600; color: var(--text-1); margin-bottom: 3px; }
+    .idea-txt    { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+
+    /* History items */
+    .history-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .history-item:last-child { border-bottom: none; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 14px; }
+    .dot-green { background: var(--success); }
+
+    /* No-copy toast */
+    #nocopy-toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%);
+      background: #111827; color: #fff;
+      padding: 10px 22px; border-radius: 99px;
+      font-size: 13px; font-weight: 500;
+      font-family: var(--font);
+      z-index: 9999;
+      display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.22);
+      animation: toastIn 200ms ease;
+      white-space: nowrap;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .lp-left { display: none; }
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .sidebar { display: none; }
+      .metrics-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ════════════════════════════════════
+       LOGIN PAGE
+  ════════════════════════════════════ -->
+  <div id="login-page">
+
+    <!-- Left dark panel -->
+    <div class="lp-left">
+      <div class="lp-brand">
+        <div class="lp-brand-name">GeekyND</div>
+        <div class="lp-brand-badge">v1.0</div>
+      </div>
+
+      <div class="lp-hero">
+        <div class="lp-heading">Daily<br>standup.</div>
+        <div class="lp-sub">Keep the team aligned.<br>No noise, just signal.</div>
+        <ul class="lp-features">
+          <li class="lp-feature">
+            <div class="lp-feat-icon"><i class="ti ti-keyboard-hide"></i></div>
+            <span class="lp-feat-text">No AI copy-paste</span>
+          </li>
+          <li class="lp-feature">
+            <div class="lp-feat-icon"><i class="ti ti-eye"></i></div>
+            <span class="lp-feat-text">Manager visibility</span>
+          </li>
+          <li class="lp-feature">
+            <div class="lp-feat-icon"><i class="ti ti-users"></i></div>
+            <span class="lp-feat-text">Team accountability</span>
+          </li>
+          <li class="lp-feature">
+            <div class="lp-feat-icon"><i class="ti ti-lock"></i></div>
+            <span class="lp-feat-text">Secure &amp; private</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="lp-footer">
+        <span>&copy; 2026 GeekyND</span>
+        <span>v1.0.0</span>
+      </div>
+    </div>
+
+    <!-- Right white panel -->
+    <div class="lp-right">
+      <div class="lp-card">
+        <div class="lp-card-heading">Welcome back</div>
+        <div class="lp-card-sub">Select your role to get started.</div>
+
+        <div class="role-grid">
+          <div class="role-card" id="emp-panel" onclick="selectRole('employee')">
+            <div class="role-icon"><i class="ti ti-user"></i></div>
+            <div class="role-label">Employee</div>
+            <div class="role-desc">Submit your daily update</div>
+          </div>
+          <div class="role-card" id="boss-panel" onclick="selectRole('boss')">
+            <div class="role-icon"><i class="ti ti-chart-bar"></i></div>
+            <div class="role-label">Manager</div>
+            <div class="role-desc">View team updates</div>
+          </div>
+        </div>
+
+        <div class="login-fields" id="login-form" style="display:none;">
+          <div class="form-group" id="emp-select-wrap">
+            <label class="form-label">Your name</label>
+            <select class="form-select" id="emp-select">
+              <option value="">— Select your name —</option>
+              <option>Ankit Kumar</option>
+              <option>Priya Sharma</option>
+              <option>Rahul Verma</option>
+              <option>Sneha Patel</option>
+              <option>Arjun Singh</option>
+              <option>Divya Nair</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" id="pass-label">Password</label>
+            <div class="pass-wrap">
+              <input class="form-input has-toggle" type="password" id="pass-input" placeholder="Enter your password" />
+              <button class="pass-toggle" type="button" onclick="togglePass()">
+                <i class="ti ti-eye" id="pass-eye"></i>
+              </button>
+            </div>
+          </div>
+          <button class="login-submit" onclick="doLogin()">
+            <span>Continue</span>
+            <i class="ti ti-arrow-right"></i>
+          </button>
+          <div class="login-note">
+            <i class="ti ti-lock" style="font-size:12px;"></i>
+            Copy-paste is disabled in this app
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /login-page -->
+
+  <!-- ════════════════════════════════════
+       DASHBOARD
+  ════════════════════════════════════ -->
+  <div id="dash" style="display:none;"></div>
+
+</div><!-- /app -->
+
+<script>
+/* ─── State ─── */
+let role = '';
+let currentUser = '';
+let rating = 0;
+let activeNav = 'update';
+
+/* ─── Login ─── */
+function selectRole(r) {
+  role = r;
+  document.getElementById('emp-panel').classList.toggle('active', r === 'employee');
+  document.getElementById('boss-panel').classList.toggle('active', r === 'boss');
+
+  const form = document.getElementById('login-form');
+  form.style.display = 'block';
+
+  if (r === 'boss') {
+    document.getElementById('emp-select-wrap').style.display = 'none';
+    document.getElementById('pass-label').textContent = 'Manager password';
+  } else {
+    document.getElementById('emp-select-wrap').style.display = 'block';
+    document.getElementById('pass-label').textContent = 'Password';
+  }
+}
+
+function togglePass() {
+  const inp = document.getElementById('pass-input');
+  const eye = document.getElementById('pass-eye');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    eye.className = 'ti ti-eye-off';
+  } else {
+    inp.type = 'password';
+    eye.className = 'ti ti-eye';
+  }
+}
+
+function doLogin() {
+  if (!role) { alert('Please select a role first.'); return; }
+  if (role === 'employee') {
+    const sel = document.getElementById('emp-select').value;
+    if (!sel) { alert('Please select your name.'); return; }
+    currentUser = sel;
+  } else {
+    currentUser = 'Manager';
+  }
+  document.getElementById('login-page').style.display = 'none';
+  document.getElementById('dash').style.display = 'flex';
+  renderDash();
+}
+
+/* ─── Dashboard shell ─── */
+function renderDash() {
+  const dash = document.getElementById('dash');
+  const initials = currentUser.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const today = new Date().toLocaleDateString('en-IN', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+
+  activeNav = role === 'employee' ? 'update' : 'overview';
+
+  const navItems = role === 'employee'
+    ? [{ id: 'update', icon: 'ti-edit',             label: 'My update'    },
+       { id: 'history', icon: 'ti-clock',            label: 'History'      }]
+    : [{ id: 'overview', icon: 'ti-layout-dashboard', label: 'Overview'    },
+       { id: 'team',     icon: 'ti-users',            label: 'Team updates' }];
+
+  dash.innerHTML = `
+    <aside class="sidebar">
+      <div class="sb-logo">
+        <div class="sb-logo-text">GeekyND</div>
+        <div class="sb-version">v1.0</div>
+      </div>
+      <div class="sb-user">
+        <div class="sb-avatar">${initials}</div>
+        <div>
+          <div class="sb-user-name">${currentUser}</div>
+          <div class="sb-user-role">${role === 'boss' ? 'Manager' : 'Employee'}</div>
+        </div>
+      </div>
+      <nav class="sb-nav">
+        <div class="sb-nav-label">Navigation</div>
+        ${navItems.map(n => `
+          <div class="nav-item ${n.id === activeNav ? 'active' : ''}" onclick="switchNav('${n.id}', this)">
+            <i class="ti ${n.icon}"></i>${n.label}
+          </div>`).join('')}
+      </nav>
+      <div class="sb-bottom">
+        <div class="logout-btn" onclick="logout()">
+          <i class="ti ti-logout"></i>Sign out
+        </div>
+      </div>
+    </aside>
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="topbar-title" id="topbar-title">${role === 'employee' ? 'Daily update' : 'Team overview'}</div>
+          ${role === 'employee' ? '<div class="topbar-status-badge">Active</div>' : ''}
+        </div>
+        <div class="topbar-date">${today}</div>
+      </header>
+      <main class="content-area" id="main-content"></main>
+    </div>`;
+
+  renderContent();
+}
+
+function switchNav(id, el) {
+  activeNav = id;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  const labels = { update: 'Daily update', history: 'History', overview: 'Team overview', team: 'Team updates' };
+  const t = document.getElementById('topbar-title');
+  if (t) t.textContent = labels[id] || '';
+  renderContent();
+}
+
+function renderContent() {
+  const el = document.getElementById('main-content');
+  if (!el) return;
+  if (role === 'employee') {
+    el.innerHTML = activeNav === 'update' ? empUpdateHTML() : empHistoryHTML();
+  } else {
+    el.innerHTML = activeNav === 'overview' ? bossOverviewHTML() : bossTeamHTML();
+  }
+  if (role === 'employee' && activeNav === 'update') {
+    setupNoCopy();
+    setupRating();
+    setupCharCounters();
+  }
+}
+
+/* ─── Employee: daily update form ─── */
+function empUpdateHTML() {
+  return `
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon" style="background:#EFF6FF;color:#3B82F6"><i class="ti ti-calendar-event"></i></div>
+        <div class="section-title">Planned tasks</div>
+        <div class="section-subtitle">What do you plan to do today?</div>
+      </div>
+      <div class="section-body">
+        <textarea id="planned" maxlength="500"
+          placeholder="e.g. Fix authentication bug, review PR #42, complete onboarding flow…"></textarea>
+        <div class="char-counter"><span id="planned-count">0</span>/500</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon" style="background:#ECFDF5;color:#10B981"><i class="ti ti-checks"></i></div>
+        <div class="section-title">Tasks completed</div>
+        <div class="section-subtitle">What did you finish?</div>
+      </div>
+      <div class="section-body">
+        <textarea id="completed" maxlength="500"
+          placeholder="e.g. Completed login page redesign, fixed 3 critical bugs, deployed to staging…"></textarea>
+        <div class="char-counter"><span id="completed-count">0</span>/500</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon" style="background:#FFFBEB;color:#F59E0B"><i class="ti ti-alert-triangle"></i></div>
+        <div class="section-title">Blockers</div>
+        <div class="section-subtitle">Anything slowing you down?</div>
+      </div>
+      <div class="section-body">
+        <textarea id="blockers" maxlength="300"
+          placeholder="e.g. Waiting for API credentials, need design review… Type 'None' if clear."></textarea>
+        <div class="char-counter"><span id="blockers-count">0</span>/300</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon" style="background:#F9FAFB;color:#6B7280"><i class="ti ti-star"></i></div>
+        <div class="section-title">Rate yourself</div>
+        <div class="section-subtitle">How productive were you today?</div>
+      </div>
+      <div class="section-body">
+        <div class="rating-wrap">
+          <div class="rating-stars" id="stars">
+            ${[1,2,3,4,5].map(i =>
+              `<span class="star" data-val="${i}" onclick="setRating(${i})">★</span>`
+            ).join('')}
+          </div>
+          <div class="rating-desc" id="rating-label">Tap a star to rate your day</div>
+          <div class="rating-bar-wrap"><div class="rating-bar" id="rating-bar"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon" style="background:#EFF6FF;color:#3B82F6"><i class="ti ti-bulb"></i></div>
+        <div class="section-title">Idea for company betterment</div>
+        <div class="section-subtitle">Optional — share an idea</div>
+      </div>
+      <div class="section-body">
+        <textarea id="idea" maxlength="400"
+          placeholder="e.g. Weekly sync between design and dev, automate daily report emails…"></textarea>
+        <div class="char-counter"><span id="idea-count">0</span>/400</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="submit-row">
+        <div class="no-copy-badge">
+          <i class="ti ti-lock" style="font-size:13px;"></i>
+          Manual typing only — paste disabled
+        </div>
+        <button class="submit-btn" onclick="submitUpdate()">
+          <i class="ti ti-send"></i>Submit update
+        </button>
+      </div>
+    </div>
+
+    <div id="success-msg" style="display:none;" class="success-card">
+      <i class="ti ti-circle-check"></i>
+      Update submitted successfully. Great work today!
+    </div>`;
+}
+
+/* ─── Employee: history ─── */
+function empHistoryHTML() {
+  const history = [
+    { date: 'May 30, 2026', completed: 'Fixed login bug, reviewed PR #42',        blockers: 'None',                    rating: 4 },
+    { date: 'May 29, 2026', completed: 'Completed 70% of dashboard redesign',     blockers: 'Waiting for design assets', rating: 3 },
+  ];
+  return `
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon" style="background:#F9FAFB;color:#6B7280"><i class="ti ti-clock"></i></div>
+        <div class="section-title">Your recent updates</div>
+        <div class="section-subtitle">${history.length} entries</div>
+      </div>
+      <div class="team-list">
+        ${history.map(h => `
+          <div class="history-item">
+            <div class="status-dot dot-green"></div>
+            <div class="emp-info">
+              <div class="emp-name" style="margin-bottom:6px;">${h.date}</div>
+              <div class="emp-tags">
+                <span class="tag tag-ok">✓ ${h.completed.slice(0,34)}…</span>
+                ${h.blockers !== 'None' ? `<span class="tag tag-warn">⚠ Blocked</span>` : ''}
+              </div>
+              <div class="emp-stars">
+                ${'<i class="ti ti-star-filled"></i>'.repeat(h.rating)}
+                <span style="margin-left:4px">${h.rating}/5</span>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* ─── Manager: overview ─── */
+function bossOverviewHTML() {
+  const blockers = [
+    { name: 'Priya Sharma', blocker: 'Waiting for design assets from client' },
+    { name: 'Rahul Verma',  blocker: 'API keys not received from backend team' },
+  ];
+  const ideas = [
+    { name: 'Ankit Kumar', idea: 'Add dark mode to the internal dashboard for better eye comfort during night shifts.' },
+    { name: 'Sneha Patel', idea: 'Weekly 15-min knowledge sharing sessions between dev and design teams.' },
+  ];
+  return `
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Total employees</div>
+        <div class="metric-value">6</div>
+        <div class="metric-note">Active team members</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Submitted today</div>
+        <div class="metric-value" style="color:var(--success)">4</div>
+        <div class="metric-note">67% completion rate</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Active blockers</div>
+        <div class="metric-value" style="color:var(--warning)">2</div>
+        <div class="metric-note">Needs attention</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Avg self-rating</div>
+        <div class="metric-value">3.8</div>
+        <div class="metric-note">Out of 5.0</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon" style="background:#FFFBEB;color:#F59E0B"><i class="ti ti-alert-triangle"></i></div>
+        <div class="section-title">Active blockers</div>
+        <div class="section-subtitle">${blockers.length} need resolution</div>
+      </div>
+      <div>
+        ${blockers.map(b => `
+          <div class="blocker-row">
+            <div class="blocker-ico"><i class="ti ti-alert-triangle"></i></div>
+            <div>
+              <div class="blocker-name">${b.name}</div>
+              <div class="blocker-text">${b.blocker}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon" style="background:#EFF6FF;color:#3B82F6"><i class="ti ti-bulb"></i></div>
+        <div class="section-title">Ideas submitted today</div>
+        <div class="section-subtitle">${ideas.length} ideas</div>
+      </div>
+      <div>
+        ${ideas.map(i => `
+          <div class="idea-row">
+            <div class="idea-avatar">${i.name.split(' ').map(w=>w[0]).join('')}</div>
+            <div>
+              <div class="idea-author">${i.name}</div>
+              <div class="idea-txt">${i.idea}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* ─── Manager: team list ─── */
+function bossTeamHTML() {
+  const employees = [
+    { name: 'Ankit Kumar',  role: 'Flutter Developer',  status: 'submitted', completed: 'Built home screen, idea cards, tag system',         blockers: 'None',                                    rating: 4, idea: true  },
+    { name: 'Priya Sharma', role: 'UI/UX Designer',     status: 'submitted', completed: 'Delivered 3 screen mockups',                        blockers: 'Waiting for design assets from client',   rating: 3, idea: false },
+    { name: 'Rahul Verma',  role: 'Backend Developer',  status: 'submitted', completed: 'Set up base API structure, 2 endpoints done',        blockers: 'API keys not received from backend team', rating: 4, idea: true  },
+    { name: 'Sneha Patel',  role: 'React Developer',    status: 'submitted', completed: 'Login page and dashboard scaffold complete',         blockers: 'None',                                    rating: 5, idea: true  },
+    { name: 'Arjun Singh',  role: 'QA Engineer',        status: 'pending',   completed: '—', blockers: '—', rating: 0, idea: false },
+    { name: 'Divya Nair',   role: 'Project Manager',    status: 'pending',   completed: '—', blockers: '—', rating: 0, idea: false },
+  ];
+
+  return `
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon" style="background:#F9FAFB;color:#6B7280"><i class="ti ti-users"></i></div>
+        <div class="section-title">Team updates</div>
+        <div class="section-subtitle">Today · ${employees.length} members</div>
+      </div>
+      <div style="padding:14px 20px;border-bottom:1px solid var(--border);">
+        <div class="filter-row" id="filter-row">
+          <div class="filter-chip active" onclick="filterTeam('all',this)">All (6)</div>
+          <div class="filter-chip" onclick="filterTeam('submitted',this)">Submitted (4)</div>
+          <div class="filter-chip" onclick="filterTeam('pending',this)">Pending (2)</div>
+        </div>
+      </div>
+      <div class="team-list" id="team-list">
+        ${employees.map(e => `
+          <div class="employee-row" data-status="${e.status}">
+            <div class="emp-avatar">${e.name.split(' ').map(w=>w[0]).join('')}</div>
+            <div class="emp-info">
+              <div class="emp-name-row">
+                <div class="emp-name">${e.name}</div>
+                <span class="tag ${e.status === 'submitted' ? 'tag-ok' : 'tag-dim'}">
+                  ${e.status === 'submitted' ? '✓ Submitted' : '⏳ Pending'}
+                </span>
+              </div>
+              <div class="emp-role-txt">${e.role}</div>
+              ${e.status === 'submitted' ? `
+                <div class="emp-tags">
+                  <span class="tag">✓ ${e.completed.slice(0,38)}…</span>
+                  ${e.blockers !== 'None' ? `<span class="tag tag-warn">⚠ Blocked</span>` : ''}
+                  ${e.idea ? `<span class="tag tag-info">💡 Idea</span>` : ''}
+                </div>
+                <div class="emp-stars">
+                  ${'<i class="ti ti-star-filled"></i>'.repeat(e.rating)}
+                  <span style="margin-left:4px">${e.rating}/5</span>
+                </div>` :
+              `<div class="emp-preview-pending">No update submitted yet</div>`}
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* ─── Filter ─── */
+function filterTeam(status, el) {
+  document.querySelectorAll('#filter-row .filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('#team-list .employee-row').forEach(row => {
+    row.style.display = (status === 'all' || row.dataset.status === status) ? 'flex' : 'none';
+  });
+}
+
+/* ─── No-copy protection ─── */
+function setupNoCopy() {
+  document.querySelectorAll('textarea').forEach(ta => {
+    ta.addEventListener('paste',       blockAction);
+    ta.addEventListener('copy',        blockAction);
+    ta.addEventListener('cut',         blockAction);
+    ta.addEventListener('contextmenu', e => e.preventDefault());
+    ta.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && ['c','x','v'].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+        showNoCopyToast();
+      }
+    });
+  });
+}
+
+function blockAction(e) {
+  e.preventDefault();
+  showNoCopyToast();
+  return false;
+}
+
+function blockPaste(e) { return blockAction(e); }
+
+function showNoCopyToast() {
+  const old = document.getElementById('nocopy-toast');
+  if (old) old.remove();
+  const t = document.createElement('div');
+  t.id = 'nocopy-toast';
+  t.innerHTML = '<i class="ti ti-lock" style="font-size:14px;"></i>Paste is not allowed — please type manually';
+  document.body.appendChild(t);
+  setTimeout(() => {
+    t.style.transition = 'opacity 300ms';
+    t.style.opacity = '0';
+    setTimeout(() => t.remove(), 320);
+  }, 2200);
+}
+
+/* ─── Rating ─── */
+function setupRating() { rating = 0; }
+
+function setRating(val) {
+  rating = val;
+  const labels = ['', '1 — Needs improvement', '2 — Below average', '3 — Average', '4 — Good day', '5 — Outstanding!'];
+  document.querySelectorAll('.star').forEach(s =>
+    s.classList.toggle('active', parseInt(s.dataset.val) <= val)
+  );
+  const lbl = document.getElementById('rating-label');
+  if (lbl) lbl.textContent = labels[val];
+  const bar = document.getElementById('rating-bar');
+  if (bar) bar.style.width = (val / 5 * 100) + '%';
+}
+
+/* ─── Char counters ─── */
+function setupCharCounters() {
+  [['planned','planned-count'],['completed','completed-count'],
+   ['blockers','blockers-count'],['idea','idea-count']].forEach(([id, cid]) => {
+    const ta = document.getElementById(id);
+    const ct = document.getElementById(cid);
+    if (ta && ct) ta.addEventListener('input', () => { ct.textContent = ta.value.length; });
+  });
+}
+
+/* ─── Submit ─── */
+function submitUpdate() {
+  const planned   = document.getElementById('planned')?.value.trim();
+  const completed = document.getElementById('completed')?.value.trim();
+  if (!planned || !completed) {
+    alert('Please fill in at least Planned tasks and Tasks completed.');
+    return;
+  }
+  if (!rating) {
+    alert('Please rate yourself before submitting.');
+    return;
+  }
+  document.querySelectorAll('textarea').forEach(t => t.value = '');
+  document.querySelectorAll('.char-counter span').forEach(s => s.textContent = '0');
+  setRating(0);
+  const msg = document.getElementById('success-msg');
+  if (msg) {
+    msg.style.display = 'flex';
+    setTimeout(() => { msg.style.display = 'none'; }, 4000);
+  }
+}
+
+/* ─── Logout ─── */
+function logout() {
+  role = ''; currentUser = ''; rating = 0; activeNav = 'update';
+  document.getElementById('dash').style.display = 'none';
+  document.getElementById('login-page').style.display = 'flex';
+  document.getElementById('login-form').style.display = 'none';
+  document.getElementById('emp-panel').classList.remove('active');
+  document.getElementById('boss-panel').classList.remove('active');
+  document.getElementById('emp-select').value = '';
+  document.getElementById('pass-input').value = '';
+  document.getElementById('pass-input').type = 'password';
+  document.getElementById('pass-eye').className = 'ti ti-eye';
+}
+</script>
+</body>
+</html>
